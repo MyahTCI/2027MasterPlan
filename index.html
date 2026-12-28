@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="2027 Planner" />
+  <meta name="theme-color" content="#FF7E5F" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>2027 Sunset Island Planner</title>
   <style>
     :root {
@@ -223,6 +225,32 @@
       border: 1.5px solid #6EE7B7; border-left: 6px solid var(--emerald); color: #065F46;
     }
 
+    /* Carryover + Tap-to-Schedule Helpers */
+    .carryover-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #FFF3E8; border: 1px solid #F6BC9C; border-left: 4px solid var(--coral-dark);
+      border-radius: 12px; padding: 9px 12px; margin-bottom: 10px; font-size: 13px; color: var(--teal);
+    }
+    .schedule-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--teal-soft); border: 1.5px dashed var(--teal-mid);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--teal);
+    }
+    .schedule-bar.show { display: flex; }
+    body.schedule-pick-mode .daily-hour {
+      background: rgba(255, 126, 95, 0.08);
+      border-radius: 10px;
+      padding: 6px 8px;
+      outline: 2px dashed var(--coral);
+      cursor: pointer;
+    }
+    .daily-habit-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      background: #FFFBF7; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px;
+      cursor: pointer; font-weight: 600; color: var(--teal);
+    }
+    .daily-habit-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--coral); cursor: pointer; }
+
     /* Monthly Grid */
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
     .cal-dow { text-align: center; font-weight: 700; color: var(--teal); font-size: 13px; padding: 8px 4px; background: var(--sand); border-radius: 10px; }
@@ -321,9 +349,9 @@
     .color-choice.selected { border-color: #1B4353; transform: scale(1.08); }
 
     @media (max-width: 1024px) {
-  .grid-4 { grid-template-columns: repeat(2, 1fr); }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
-}
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 820px) {
       .sidebar { display: none; }
       .mobile-header, .bottom-nav { display: flex; }
@@ -352,6 +380,7 @@
         <button class="nav-btn" data-section="trackers"><span class="nav-icon">🌺</span><span class="nav-label">More & To-Dos</span></button>
       </nav>
       <div class="sidebar-footer">
+        <button class="btn btn-primary btn-sm" onclick="jumpToToday()">📍 Jump to Today</button>
         <button class="btn btn-sunset btn-sm" onclick="openActivityModal()">+ Add Activity / Task</button>
         <div class="save-pill hide-collapsed">● Auto-saved Offline</div>
         <button class="btn btn-soft btn-sm hide-collapsed" onclick="exportBackup()">Export Backup (.json)</button>
@@ -361,6 +390,7 @@
     <header class="mobile-header">
       <div class="title">🌅 2027 Planner</div>
       <div style="display:flex;gap:6px;">
+        <button class="btn btn-primary btn-sm" onclick="jumpToToday()">Today</button>
         <button class="btn btn-sunset btn-sm" onclick="openActivityModal()">+ Add</button>
       </div>
     </header>
@@ -374,6 +404,7 @@
             <p>Monday-start calendar · Coral = TCI Holidays · Green = Budget Day (28th)</p>
           </div>
           <div class="hero-actions">
+            <button class="btn btn-soft" onclick="jumpToToday()">📍 Today</button>
             <button class="btn btn-emerald" onclick="openActivityModal({ kind: 'event' })">+ Multi-Day / Hour Event</button>
             <button class="btn btn-primary" onclick="jumpToSection('weekly')">Weekly Blocks →</button>
           </div>
@@ -415,6 +446,7 @@
             <p>Synced with tasks, multi-hour events, multi-day trips, TCI holidays & 28th Budget Day.</p>
           </div>
           <div class="hero-actions">
+            <button class="btn btn-soft" onclick="jumpToToday()">📍 Today</button>
             <button class="btn btn-emerald" onclick="openActivityModal()">+ Add Task / Event</button>
             <button class="btn btn-soft" onclick="changeMonth(-1)">← Prev</button>
             <select id="monthSelect" style="width:auto;min-width:155px;font-weight:700;"></select>
@@ -442,6 +474,7 @@
             <p id="weeklyRange">Monday-to-Sunday vertical time blocking (6 AM – 10 PM).</p>
           </div>
           <div class="hero-actions">
+            <button class="btn btn-soft" onclick="jumpToToday()">📍 Today</button>
             <button class="btn btn-emerald" onclick="openActivityModal()">+ Add Task / Event</button>
             <button class="btn btn-soft" onclick="changeWeek(-1)">← Prev</button>
             <select id="weekSelect" style="width:auto;min-width:165px;font-weight:700;"></select>
@@ -463,9 +496,10 @@
         <div class="hero-banner">
           <div>
             <h2 id="dailyTitle">Friday, January 1, 2027</h2>
-            <p>Hourly schedule, due tasks, and multi-day / multi-hour events.</p>
+            <p>Hourly schedule, due tasks, carryover, habits, and multi-day / multi-hour events.</p>
           </div>
           <div class="hero-actions">
+            <button class="btn btn-soft" onclick="jumpToToday()">📍 Today</button>
             <button class="btn btn-emerald" onclick="openActivityModal({ startDate: curDateStr, endDate: curDateStr, dueDate: curDateStr })">+ Add Task / Event</button>
             <button class="btn btn-soft" onclick="changeDay(-1)">← Prev</button>
             <input type="date" id="dailyDateInput" min="2027-01-01" max="2027-12-31" style="width:auto;font-weight:700;" />
@@ -490,6 +524,11 @@
           <button class="btn btn-emerald btn-sm" onclick="jumpToSection('budget')">Open Budget</button>
         </div>
 
+        <div id="schedulePickBar" class="schedule-bar">
+          <span id="schedulePickLabel">⏱ Tap any hour row (6 AM – 10 PM) to schedule task</span>
+          <button class="btn btn-soft btn-sm" onclick="cancelSchedulePick()">Cancel</button>
+        </div>
+
         <div class="card" id="dailyEventsCard" style="display:none;">
           <h3>📌 Scheduled Events & Multi-Day Plans</h3>
           <div id="dailyEventsList"></div>
@@ -509,11 +548,16 @@
             </div>
             <div class="card">
               <h3>✅ Tasks Due Today & Quick To-Dos</h3>
+              <div id="dailyCarryoverBanner"></div>
               <div style="display:flex;gap:8px;margin-bottom:10px;">
                 <input type="text" id="dailyTodoInput" placeholder="Add a task due today..." />
                 <button class="btn btn-sunset" onclick="addDailyTodo()">Add</button>
               </div>
               <div id="dailyTodoList"></div>
+            </div>
+            <div class="card">
+              <h3>🔥 Today's Habits</h3>
+              <div id="dailyHabitsList"></div>
             </div>
             <div class="card"><h3>💧 Hydration Tracker (8 Glasses)</h3><div class="droplet-row" id="waterTracker"></div></div>
             <div class="card"><h3>🌅 Island Mood</h3><div style="display:flex;gap:10px;flex-wrap:wrap;" id="moodTracker"></div></div>
@@ -647,6 +691,7 @@
               <div class="swatch" style="background:#F4A261;" data-color="#F4A261"></div>
               <div class="swatch" style="background:#2A6F7B;" data-color="#2A6F7B"></div>
               <div class="swatch" style="background:#D95D77;" data-color="#D95D77"></div>
+              <button class="btn btn-soft btn-sm" id="undoBtn" onclick="undoCanvas()">↶ Undo</button>
               <button class="btn btn-soft btn-sm" id="eraserBtn" onclick="toggleEraser()">Eraser</button>
               <input type="range" id="penSize" min="1" max="18" value="3" style="width:90px;" />
               <button class="btn btn-danger btn-sm" onclick="clearCanvas()">Clear Page</button>
@@ -816,6 +861,48 @@
 
     let curMonth = 0, curWeekIdx = 0, curDateStr = "2027-01-01", curBudgetMonth = 0;
     let activeSlotKey = null, activeColorCls = "c-coral", actColorCls = "c-coral", todoFilter = "all";
+    let pendingScheduleTask = null;
+
+    /* --- #1: JUMP TO TODAY + CARRYOVER --- */
+    function getPlannerTodayISO() {
+      const now = new Date();
+      const k = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      if (k < "2027-01-01") return "2027-01-01";
+      if (k > "2027-12-31") return "2027-12-31";
+      return k;
+    }
+    function jumpToToday() {
+      curDateStr = getPlannerTodayISO();
+      const [y, m] = curDateStr.split("-").map(Number);
+      curMonth = m - 1;
+      const wIdx = WEEKS_2027.findIndex(w => w.days.some(d => dateKey(d) === curDateStr));
+      if (wIdx >= 0) curWeekIdx = wIdx;
+      jumpToSection("daily");
+    }
+    function getCarryoverTasks(dateISO) {
+      return state.activities.filter(a => a.kind === "task" && !a.done && a.dueDate && a.dueDate < dateISO);
+    }
+    function rollAllCarryoverToCurrentDay() {
+      getCarryoverTasks(curDateStr).forEach(t => { t.dueDate = curDateStr; });
+      saveState();
+      renderDaily();
+    }
+
+    /* --- #3: TAP-TO-SCHEDULE FROM DAILY TASKS --- */
+    function armTaskForScheduling(taskId) {
+      const task = state.activities.find(a => a.id === taskId);
+      if (!task) return;
+      pendingScheduleTask = task;
+      document.body.classList.add("schedule-pick-mode");
+      document.getElementById("schedulePickLabel").textContent = `⏱ Tap an hour row (6 AM – 10 PM) to schedule "${task.title}"`;
+      document.getElementById("schedulePickBar").classList.add("show");
+      document.getElementById("dailySchedule").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function cancelSchedulePick() {
+      pendingScheduleTask = null;
+      document.body.classList.remove("schedule-pick-mode");
+      document.getElementById("schedulePickBar").classList.remove("show");
+    }
 
     function jumpToSection(id) {
       document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
@@ -898,6 +985,7 @@
       if (a) { a.done = !a.done; saveState(); refreshActiveView(); }
     }
     function deleteActivity(id) {
+      if (pendingScheduleTask?.id === id) cancelSchedulePick();
       state.activities = state.activities.filter(x => x.id !== id);
       saveState();
       refreshActiveView();
@@ -1119,13 +1207,14 @@
     function changeDay(delta) {
       const [y,m,d] = curDateStr.split("-").map(Number);
       const dt = new Date(y, m-1, d + delta);
-      if (dt.getFullYear() === 2027) { curDateStr = dateKey(dt); renderDaily(); }
+      if (dt.getFullYear() === 2027) { curDateStr = dateKey(dt); cancelSchedulePick(); renderDaily(); }
     }
-    document.getElementById("dailyDateInput").addEventListener("change", e => { if (e.target.value) { curDateStr = e.target.value; renderDaily(); } });
+    document.getElementById("dailyDateInput").addEventListener("change", e => { if (e.target.value) { curDateStr = e.target.value; cancelSchedulePick(); renderDaily(); } });
 
     function renderDaily() {
       const [y,m,d] = curDateStr.split("-").map(Number);
       const dt = new Date(y, m-1, d);
+      const dowIdx = monIndex(dt.getDay());
       document.getElementById("dailyTitle").textContent = dt.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric", year:"numeric" });
       document.getElementById("dailyDateInput").value = curDateStr;
 
@@ -1168,25 +1257,67 @@
         const row = document.createElement("div");
         row.className = "daily-hour";
         const evAtHour = events.find(ev => h >= ev.startHour && h < ev.endHour);
+        const slotKey = `${curDateStr}_${h}`;
+        const blockText = state.weeklyBlocks[slotKey]?.text || "";
         row.innerHTML = `<div class="daily-hour-label">${fmtHour(h)}</div><input type="text" placeholder="${evAtHour ? evAtHour.title : "..."}" />`;
         const inp = row.querySelector("input");
-        inp.value = obj.hours[h] || "";
+        inp.value = obj.hours[h] || blockText;
         inp.oninput = () => { obj.hours[h] = inp.value; saveState(); };
+        row.addEventListener("click", (e) => {
+          if (!pendingScheduleTask || e.target === inp) return;
+          state.weeklyBlocks[slotKey] = { text: pendingScheduleTask.title, cls: pendingScheduleTask.cls || "c-teal" };
+          obj.hours[h] = pendingScheduleTask.title;
+          saveState();
+          cancelSchedulePick();
+          renderDaily();
+        });
         sch.appendChild(row);
       });
 
+      // Carryover banner
+      const coTasks = getCarryoverTasks(curDateStr);
+      const coEl = document.getElementById("dailyCarryoverBanner");
+      if (coTasks.length) {
+        coEl.innerHTML = `<div class="carryover-banner"><span><strong>${coTasks.length}</strong> unfinished task${coTasks.length > 1 ? "s" : ""} from earlier</span><button class="btn btn-sunset btn-sm" onclick="rollAllCarryoverToCurrentDay()">Roll to this day</button></div>`;
+      } else {
+        coEl.innerHTML = "";
+      }
+
+      // Tasks Due Today + Tap-to-Schedule button
       const tasks = dayActivities.filter(a => a.kind === "task");
       const tl = document.getElementById("dailyTodoList");
       tl.innerHTML = "";
       tasks.forEach(t => {
         const row = document.createElement("div");
         row.className = "todo-item" + (t.done ? " done" : "");
-        row.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} /><span class="todo-title" style="flex:1;"></span><button class="btn btn-soft btn-sm">✕</button>`;
+        row.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} /><span class="todo-title" style="flex:1;"></span><button class="btn btn-soft btn-sm" title="Schedule into an hour slot">⏱</button><button class="btn btn-soft btn-sm">✕</button>`;
         row.querySelector(".todo-title").textContent = t.title;
         row.querySelector("input").onchange = () => toggleActivityDone(t.id);
-        row.querySelector("button").onclick = () => deleteActivity(t.id);
+        row.querySelectorAll("button")[0].onclick = () => armTaskForScheduling(t.id);
+        row.querySelectorAll("button")[1].onclick = () => deleteActivity(t.id);
         tl.appendChild(row);
       });
+
+      // #3: Mirror Today's Habits onto Daily Page
+      const habEl = document.getElementById("dailyHabitsList");
+      habEl.innerHTML = "";
+      if (!state.habits.length) {
+        habEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No habits yet. Add them in More → Habits.</div>`;
+      } else {
+        state.habits.forEach((h, hi) => {
+          const done = Boolean(h.days?.[dowIdx]);
+          const lbl = document.createElement("label");
+          lbl.className = "daily-habit-row";
+          lbl.innerHTML = `<input type="checkbox" ${done ? "checked" : ""} /><span>${h.name}</span>`;
+          lbl.querySelector("input").onchange = e => {
+            h.days = h.days || [false,false,false,false,false,false,false];
+            h.days[dowIdx] = e.target.checked;
+            saveState();
+            renderHabits();
+          };
+          habEl.appendChild(lbl);
+        });
+      }
 
       const wt = document.getElementById("waterTracker");
       wt.innerHTML = "";
@@ -1418,10 +1549,29 @@
       saveState(); renderTrips();
     }
 
-    /* --- CANVAS --- */
+    /* --- CANVAS + UNDO --- */
     const canvas = document.getElementById("sketchPad");
     const ctx = canvas.getContext("2d");
     let drawing = false, penColor = "#1B4353", isEraser = false;
+    const sketchUndoStack = [];
+    const MAX_SKETCH_UNDO = 20;
+
+    function pushSketchUndo() {
+      if (sketchUndoStack.length >= MAX_SKETCH_UNDO) sketchUndoStack.shift();
+      sketchUndoStack.push(canvas.toDataURL("image/png"));
+    }
+    function undoCanvas() {
+      if (!sketchUndoStack.length) return;
+      const prev = sketchUndoStack.pop();
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        state.sketchData = canvas.toDataURL();
+        saveState();
+      };
+      img.src = prev;
+    }
 
     function drawPaperBg() {
       const type = document.getElementById("paperType").value;
@@ -1443,7 +1593,14 @@
       if (state.sketchData) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = state.sketchData; }
     }
     function getPt(e) { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top }; }
-    canvas.addEventListener("pointerdown", e => { drawing = true; canvas.setPointerCapture(e.pointerId); const p = getPt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("pointerdown", e => {
+      pushSketchUndo();
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPt(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
     canvas.addEventListener("pointermove", e => {
       if (!drawing) return;
       const p = getPt(e);
@@ -1463,13 +1620,19 @@
       };
     });
     function toggleEraser() { isEraser = !isEraser; document.getElementById("eraserBtn").classList.toggle("btn-sunset", isEraser); }
-    function clearCanvas() { drawPaperBg(); state.sketchData = ""; saveState(); }
+    function clearCanvas() { pushSketchUndo(); drawPaperBg(); state.sketchData = ""; saveState(); }
     document.getElementById("paperType").addEventListener("change", () => { drawPaperBg(); state.sketchData = canvas.toDataURL(); saveState(); });
 
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "2027-sunset-island-planner-backup.json"; a.click();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/2027MasterPlan/sw.js").catch(() => {});
+      });
     }
 
     loadState();
