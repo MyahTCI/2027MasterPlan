@@ -197,10 +197,26 @@
     .mini-month-title { font-weight: 700; color: var(--teal); text-align: center; font-size: 14px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
     .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
     .mini-dow { font-weight: 700; color: var(--coral-dark); margin-bottom: 2px; }
-    .mini-day { padding: 3px 0; border-radius: 6px; }
+    .mini-day { padding: 3px 0; border-radius: 6px; position: relative; }
     .mini-day.empty { color: transparent; }
     .mini-day.holiday { background: var(--sunset-grad); color: #fff; font-weight: 800; }
     .mini-day.budget-day { background: var(--emerald); color: #fff; font-weight: 800; }
+    .mini-day.has-task {
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .mini-day.has-task::after {
+      content: "";
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--coral-dark);
+    }
 
     .holiday-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
     .holiday-card-item {
@@ -401,7 +417,7 @@
         <div class="hero-banner">
           <div>
             <h2>2027 Year at a Glance</h2>
-            <p>Monday-start calendar · Coral = TCI Holidays · Green = Budget Day (28th)</p>
+            <p>Monday-start calendar · Coral = TCI Holidays · Green = Budget Day (28th) · Dot = Task / Event</p>
           </div>
           <div class="hero-actions">
             <button class="btn btn-soft" onclick="jumpToToday()">📍 Today</button>
@@ -484,7 +500,7 @@
 
         <div class="card" style="padding:14px;">
           <div class="week-scroll">
-            <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px;">Due Tasks & Multi-Day Events</div>
+            <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px;">General Tasks & Multi-Day Events (Timed tasks appear in their hour slot below)</div>
             <div class="week-tasks-row" id="weeklyTasksRow"></div>
             <div class="week-grid" id="weeklyGrid"></div>
           </div>
@@ -550,7 +566,7 @@
               <h3>✅ Tasks Due Today & Quick To-Dos</h3>
               <div id="dailyCarryoverBanner"></div>
               <div style="display:flex;gap:8px;margin-bottom:10px;">
-                <input type="text" id="dailyTodoInput" placeholder="Add a task due today..." />
+                <input type="text" id="dailyTodoInput" placeholder="Add a general task due today..." />
                 <button class="btn btn-sunset" onclick="addDailyTodo()">Add</button>
               </div>
               <div id="dailyTodoList"></div>
@@ -719,7 +735,7 @@
       <div class="field-row">
         <label>Type</label>
         <select id="actKind" onchange="toggleActivityFields()">
-          <option value="task">Task (with Due Date)</option>
+          <option value="task">Task (with Due Date & optional Time)</option>
           <option value="event">Event (Multi-Hour or Multi-Day)</option>
         </select>
       </div>
@@ -728,8 +744,16 @@
         <input type="text" id="actTitle" placeholder="e.g., Beach trip, Dentist, Pay power bill..." />
       </div>
       <div id="actTaskFields" class="field-row">
-        <label>Due Date</label>
-        <input type="date" id="actDueDate" min="2027-01-01" max="2027-12-31" />
+        <div class="grid-2">
+          <div>
+            <label>Due Date</label>
+            <input type="date" id="actDueDate" min="2027-01-01" max="2027-12-31" />
+          </div>
+          <div>
+            <label>Time Slot (Optional)</label>
+            <select id="actTaskTime"></select>
+          </div>
+        </div>
       </div>
       <div id="actEventFields" style="display:none;">
         <div class="grid-2 field-row">
@@ -808,7 +832,7 @@
       monthly: {},
       weeklyBlocks: {},
       daily: {},
-      activities: [], // { id, kind: 'task'|'event', title, dueDate, startDate, endDate, startHour, endHour, cls, done }
+      activities: [], // { id, kind: 'task'|'event', title, dueDate, taskHour, startDate, endDate, startHour, endHour, cls, done }
       budgetMonths: {},
       meals: {},
       habits: [
@@ -863,7 +887,7 @@
     let activeSlotKey = null, activeColorCls = "c-coral", actColorCls = "c-coral", todoFilter = "all";
     let pendingScheduleTask = null;
 
-    /* --- #1: JUMP TO TODAY + CARRYOVER --- */
+    /* --- JUMP TO TODAY + CARRYOVER --- */
     function getPlannerTodayISO() {
       const now = new Date();
       const k = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -888,7 +912,7 @@
       renderDaily();
     }
 
-    /* --- #3: TAP-TO-SCHEDULE FROM DAILY TASKS --- */
+    /* --- TAP-TO-SCHEDULE --- */
     function armTaskForScheduling(taskId) {
       const task = state.activities.find(a => a.id === taskId);
       if (!task) return;
@@ -896,12 +920,14 @@
       document.body.classList.add("schedule-pick-mode");
       document.getElementById("schedulePickLabel").textContent = `⏱ Tap an hour row (6 AM – 10 PM) to schedule "${task.title}"`;
       document.getElementById("schedulePickBar").classList.add("show");
+      document.querySelectorAll("#dailySchedule input").forEach(inp => { inp.readOnly = true; });
       document.getElementById("dailySchedule").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
     function cancelSchedulePick() {
       pendingScheduleTask = null;
       document.body.classList.remove("schedule-pick-mode");
       document.getElementById("schedulePickBar").classList.remove("show");
+      document.querySelectorAll("#dailySchedule input").forEach(inp => { inp.readOnly = false; });
     }
 
     function jumpToSection(id) {
@@ -929,12 +955,17 @@
       });
     });
 
-    /* --- UNIFIED ACTIVITIES (TASKS + MULTI-HOUR + MULTI-DAY EVENTS) --- */
+    /* --- UNIFIED ACTIVITIES (TASKS + OPTIONAL TIME + MULTI-HOUR & MULTI-DAY EVENTS) --- */
     function initActivityHours() {
       const sSel = document.getElementById("actStartHour");
       const eSel = document.getElementById("actEndHour");
+      const tSel = document.getElementById("actTaskTime");
       sSel.innerHTML = HOURS.map(h => `<option value="${h}">${fmtHour(h)}</option>`).join("");
       eSel.innerHTML = HOURS.map(h => `<option value="${h+1}">${fmtHour(h+1 <= 22 ? h+1 : 22)}</option>`).join("");
+      if (tSel) {
+        tSel.innerHTML = `<option value="">None (General To-Do)</option>` +
+          HOURS.map(h => `<option value="${h}">${fmtHour(h)}</option>`).join("");
+      }
       sSel.value = "9"; eSel.value = "11";
     }
     function toggleActivityFields() {
@@ -946,6 +977,8 @@
       document.getElementById("actKind").value = opts.kind || "task";
       document.getElementById("actTitle").value = "";
       document.getElementById("actDueDate").value = opts.dueDate || curDateStr;
+      const tSel = document.getElementById("actTaskTime");
+      if (tSel) tSel.value = opts.taskHour ?? "";
       document.getElementById("actStartDate").value = opts.startDate || curDateStr;
       document.getElementById("actEndDate").value = opts.endDate || curDateStr;
       actColorCls = "c-coral";
@@ -965,10 +998,12 @@
       const title = document.getElementById("actTitle").value.trim();
       if (!title) return;
       const kind = document.getElementById("actKind").value;
+      const rawTaskHour = document.getElementById("actTaskTime")?.value;
       const item = {
         id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         kind, title, cls: actColorCls, done: false,
         dueDate: document.getElementById("actDueDate").value || curDateStr,
+        taskHour: kind === "task" && rawTaskHour !== "" ? +rawTaskHour : null,
         startDate: document.getElementById("actStartDate").value || curDateStr,
         endDate: document.getElementById("actEndDate").value || curDateStr,
         startHour: +document.getElementById("actStartHour").value,
@@ -1038,9 +1073,14 @@
         for (let d = 1; d <= daysInMonth; d++) {
           const k = `2027-${pad(m+1)}-${pad(d)}`;
           const hName = TCI_HOLIDAYS_2027[k];
-          const cls = hName ? " holiday" : (d === 28 ? " budget-day" : "");
-          const title = hName || (d === 28 ? "Budget Day (28th)" : "");
-          html += `<div class="mini-day${cls}" title="${title}">${d}</div>`;
+          const dayItems = activitiesOnDate(k);
+          const hasTask = dayItems.length > 0;
+          const cls = (hName ? " holiday" : (d === 28 ? " budget-day" : "")) + (hasTask && !hName && d !== 28 ? " has-task" : "");
+          const titleParts = [];
+          if (hName) titleParts.push(hName);
+          if (d === 28) titleParts.push("Budget Day (28th)");
+          if (hasTask) titleParts.push(...dayItems.map(a => a.title));
+          html += `<div class="mini-day${cls}" title="${titleParts.join(" · ").replace(/"/g, "&quot;")}">${d}</div>`;
         }
         box.innerHTML = html + `</div>`;
         container.appendChild(box);
@@ -1096,7 +1136,8 @@
         if (isBudget) badges += `<div class="cal-badge budget-badge">💚 Budget Day</div>`;
         activitiesOnDate(key).slice(0, 3).forEach(a => {
           const ico = a.kind === "task" ? (a.done ? "✓" : "☐") : "📌";
-          badges += `<div class="cal-badge task-badge ${a.done ? "done" : ""}">${ico} ${a.title}</div>`;
+          const timePrefix = a.kind === "task" && a.taskHour != null ? `${fmtHour(a.taskHour)} ` : "";
+          badges += `<div class="cal-badge task-badge ${a.done ? "done" : ""}">${ico} ${timePrefix}${a.title}</div>`;
         });
         cell.innerHTML = `<div class="cal-num"><span>${d}</span></div>${badges}`;
         cell.onclick = () => { curDateStr = key; jumpToSection("daily"); };
@@ -1139,7 +1180,7 @@
       tasksRow.innerHTML = `<div class="time-label" style="justify-content:center;font-size:10px;">Tasks</div>` +
         w.days.map(d => {
           const k = dateKey(d);
-          const list = activitiesOnDate(k);
+          const list = activitiesOnDate(k).filter(a => a.kind !== "task" || a.taskHour == null);
           const chips = list.map(a => `<div class="week-task-chip ${a.done ? "done" : ""}" onclick="toggleActivityDone('${a.id}')">${a.kind === "task" ? (a.done ? "✓" : "☐") : "📌"} ${a.title}</div>`).join("");
           return `<div class="week-task-cell">${chips || `<span style="color:var(--text-muted);opacity:.6;">—</span>`}</div>`;
         }).join("");
@@ -1164,7 +1205,10 @@
           const slotKey = `${k}_${h}`;
           const manualBlock = state.weeklyBlocks[slotKey];
           const evBlock = state.activities.find(a => a.kind === "event" && a.startDate <= k && k <= a.endDate && h >= a.startHour && h < a.endHour);
-          const item = manualBlock || (evBlock ? { text: evBlock.title, cls: evBlock.cls } : null);
+          const taskBlock = state.activities.find(a => a.kind === "task" && a.dueDate === k && a.taskHour === h);
+          const item = manualBlock
+            || (evBlock ? { text: evBlock.title, cls: evBlock.cls } : null)
+            || (taskBlock ? { text: (taskBlock.done ? "✓ " : "☐ ") + taskBlock.title, cls: taskBlock.cls || "c-teal" } : null);
           const div = document.createElement("div");
           div.className = "time-slot" + (item ? ` filled ${item.cls}` : "");
           div.textContent = item ? item.text : "";
@@ -1257,14 +1301,16 @@
         const row = document.createElement("div");
         row.className = "daily-hour";
         const evAtHour = events.find(ev => h >= ev.startHour && h < ev.endHour);
+        const taskAtHour = dayActivities.find(a => a.kind === "task" && a.taskHour === h);
         const slotKey = `${curDateStr}_${h}`;
         const blockText = state.weeklyBlocks[slotKey]?.text || "";
-        row.innerHTML = `<div class="daily-hour-label">${fmtHour(h)}</div><input type="text" placeholder="${evAtHour ? evAtHour.title : "..."}" />`;
+        const fallbackLabel = evAtHour ? evAtHour.title : (taskAtHour ? `☐ ${taskAtHour.title}` : "...");
+        row.innerHTML = `<div class="daily-hour-label">${fmtHour(h)}</div><input type="text" placeholder="${fallbackLabel}" />`;
         const inp = row.querySelector("input");
-        inp.value = obj.hours[h] || blockText;
+        inp.value = obj.hours[h] || blockText || (taskAtHour ? taskAtHour.title : "");
         inp.oninput = () => { obj.hours[h] = inp.value; saveState(); };
-        row.addEventListener("click", (e) => {
-          if (!pendingScheduleTask || e.target === inp) return;
+        row.addEventListener("click", () => {
+          if (!pendingScheduleTask) return;
           state.weeklyBlocks[slotKey] = { text: pendingScheduleTask.title, cls: pendingScheduleTask.cls || "c-teal" };
           obj.hours[h] = pendingScheduleTask.title;
           saveState();
@@ -1283,8 +1329,8 @@
         coEl.innerHTML = "";
       }
 
-      // Tasks Due Today + Tap-to-Schedule button
-      const tasks = dayActivities.filter(a => a.kind === "task");
+      // General Tasks Due Today (untimed only) + Tap-to-Schedule button
+      const tasks = dayActivities.filter(a => a.kind === "task" && a.taskHour == null);
       const tl = document.getElementById("dailyTodoList");
       tl.innerHTML = "";
       tasks.forEach(t => {
@@ -1298,13 +1344,13 @@
         tl.appendChild(row);
       });
 
-      // #3: Mirror Today's Habits onto Daily Page
+      // Mirror Today's Habits onto Daily Page
       const habEl = document.getElementById("dailyHabitsList");
       habEl.innerHTML = "";
       if (!state.habits.length) {
         habEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No habits yet. Add them in More → Habits.</div>`;
       } else {
-        state.habits.forEach((h, hi) => {
+        state.habits.forEach((h) => {
           const done = Boolean(h.days?.[dowIdx]);
           const lbl = document.createElement("label");
           lbl.className = "daily-habit-row";
@@ -1347,7 +1393,7 @@
       if (!inp.value.trim()) return;
       state.activities.push({
         id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        kind: "task", title: inp.value.trim(), dueDate: curDateStr, cls: "c-teal", done: false
+        kind: "task", title: inp.value.trim(), dueDate: curDateStr, taskHour: null, cls: "c-teal", done: false
       });
       inp.value = ""; saveState(); renderDaily();
     }
@@ -1466,19 +1512,23 @@
         return;
       }
       filtered.forEach(t => {
+        const timeText = t.taskHour != null ? ` · ${fmtHour(t.taskHour)}` : "";
         const row = document.createElement("div");
         row.className = "todo-item" + (t.done ? " done" : "");
         row.innerHTML = `
           <input type="checkbox" ${t.done ? "checked" : ""} />
           <div style="flex:1;">
-            <div class="todo-title" style="font-weight:700;">${t.title}</div>
+            <div class="todo-title" style="font-weight:700;"></div>
             <div class="todo-meta">
-              <span class="due-pill ${t.done ? "done-pill" : ""}">${t.done ? "✓ Completed" : "Due " + (t.dueDate || "2027")}</span>
+              <span class="due-pill ${t.done ? "done-pill" : ""}">${t.done ? "✓ Completed" : "Due " + (t.dueDate || "2027") + timeText}</span>
             </div>
           </div>
-          <button class="btn btn-soft btn-sm" onclick="curDateStr='${t.dueDate || "2027-01-01"}';jumpToSection('daily')">Day</button>
-          <button class="btn btn-soft btn-sm" onclick="deleteActivity('${t.id}')">✕</button>`;
+          <button class="btn btn-soft btn-sm">Day</button>
+          <button class="btn btn-soft btn-sm">✕</button>`;
+        row.querySelector(".todo-title").textContent = t.title;
         row.querySelector("input").onchange = () => toggleActivityDone(t.id);
+        row.querySelectorAll("button")[0].onclick = () => { curDateStr = t.dueDate || "2027-01-01"; jumpToSection("daily"); };
+        row.querySelectorAll("button")[1].onclick = () => deleteActivity(t.id);
         list.appendChild(row);
       });
     }
@@ -1625,8 +1675,10 @@
 
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "2027-sunset-island-planner-backup.json"; a.click();
+      a.href = url; a.download = "2027-sunset-island-planner-backup.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     if ("serviceWorker" in navigator) {
