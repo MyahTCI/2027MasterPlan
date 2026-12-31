@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="2027 Planner" />
   <meta name="theme-color" content="#FF7E5F" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>2027 Planner TCI </title>
+  <title>2027 Sunset Island Planner</title>
   <style>
     :root {
       --bg-cream: #FFF8F1;
@@ -17,6 +17,7 @@
       --coral-dark: #E86446;
       --peach: #FEB47B;
       --amber: #F4A261;
+      --sunset-gold: #F6A623;
       --teal: #1B4353;
       --teal-mid: #2A6F7B;
       --teal-soft: #E6F2F4;
@@ -126,7 +127,7 @@
       display: none; position: sticky; top: 0; z-index: 35;
       background: rgba(255, 248, 241, 0.92); backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
-      padding: 10px 14px; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .mobile-header .title { font-weight: 800; color: var(--teal); font-size: 16px; display: flex; align-items: center; gap: 8px; }
 
@@ -134,14 +135,14 @@
       display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: rgba(255, 252, 248, 0.96); backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--border);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around;
     }
     .bnav-btn {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       border: none; background: transparent; color: var(--text-muted);
-      font-size: 10.5px; font-weight: 600; padding: 6px 8px; border-radius: 12px; cursor: pointer;
+      font-size: 10px; font-weight: 600; padding: 6px 5px; border-radius: 12px; cursor: pointer;
     }
-    .bnav-btn .ico { font-size: 19px; }
+    .bnav-btn .ico { font-size: 18px; }
     .bnav-btn.active { color: var(--coral-dark); background: rgba(255, 126, 95, 0.12); }
 
     .main {
@@ -191,6 +192,61 @@
 
     .page-section { display: none; }
     .page-section.active { display: block; }
+
+    /* Home Dashboard Tiles */
+    .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .dash-full { grid-column: 1 / -1; }
+    .dash-holiday-alert {
+      background: rgba(255, 255, 255, 0.24);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 8px;
+      display: inline-block;
+    }
+    .dash-mood-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dash-mood-btn {
+      background: rgba(255, 255, 255, 0.24);
+      border: 2px solid transparent;
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .dash-mood-btn.selected { background: #fff; border-color: var(--teal); transform: scale(1.08); }
+    .dash-tile-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .dash-tile-head h3 { margin: 0; }
+    .dash-prio-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+    .dash-prio-num {
+      background: var(--coral); color: #fff; width: 22px; height: 22px;
+      border-radius: 6px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dash-prio-input {
+      border: none !important; border-bottom: 1px dashed var(--border) !important;
+      background: transparent !important; border-radius: 0 !important; padding: 5px 4px !important;
+    }
+    .dash-sched-block {
+      display: flex; gap: 12px; padding: 8px 10px; background: #FFF7F4;
+      border-left: 3px solid var(--coral); border-radius: 8px; font-size: 13.5px; margin-bottom: 8px;
+    }
+    .dash-sched-time { font-weight: 700; color: var(--coral-dark); min-width: 72px; }
+    .dash-glass { font-size: 22px; cursor: pointer; opacity: 0.3; transition: transform 0.1s ease, opacity 0.15s ease; user-select: none; }
+    .dash-glass.filled { opacity: 1; transform: scale(1.06); }
+    .dash-quote-card {
+      background: linear-gradient(145deg, #ffffff 0%, #fff4ec 100%);
+      border-left: 4px solid var(--sunset-gold);
+    }
+    .dash-word-pill {
+      background: #FFF0D6; color: #9C6200; font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 10px;
+    }
+    .dash-info-pill { background: var(--teal-soft); padding: 10px 12px; border-radius: 10px; font-size: 13.5px; margin-bottom: 8px; }
+    .dash-info-pill strong { color: var(--teal); display: block; margin-bottom: 2px; }
 
     /* Overview Mini Calendars */
     .mini-month { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
@@ -372,7 +428,7 @@
       .sidebar { display: none; }
       .mobile-header, .bottom-nav { display: flex; }
       .main, .app-shell.sidebar-collapsed .main { margin-left: 0; padding: 16px 14px 96px; }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .dash-grid { grid-template-columns: 1fr; }
       .cal-cell { min-height: 76px; padding: 5px; }
     }
   </style>
@@ -388,32 +444,133 @@
         <button class="collapse-btn" id="collapseBtn" title="Toggle sidebar" onclick="toggleSidebar()">«</button>
       </div>
       <nav class="nav-list">
-        <button class="nav-btn active" data-section="overview"><span class="nav-icon">🏝️</span><span class="nav-label">2027 Overview</span></button>
+        <button class="nav-btn active" data-section="home"><span class="nav-icon">🏠</span><span class="nav-label">Home Dashboard</span></button>
+        <button class="nav-btn" data-section="overview"><span class="nav-icon">🏝️</span><span class="nav-label">2027 Overview</span></button>
         <button class="nav-btn" data-section="monthly"><span class="nav-icon">📅</span><span class="nav-label">Monthly Spreads</span></button>
         <button class="nav-btn" data-section="weekly"><span class="nav-icon">⏱️</span><span class="nav-label">Weekly Blocks</span></button>
         <button class="nav-btn" data-section="daily"><span class="nav-icon">☀️</span><span class="nav-label">Daily Pages</span></button>
         <button class="nav-btn" data-section="budget"><span class="nav-icon">💚</span><span class="nav-label">Budget (28th)</span></button>
-        <button class="nav-btn" data-section="trackers"><span class="nav-icon">🌺</span><span class="nav-label">More & To-Dos</span></button>
+        <button class="nav-btn" data-section="trackers"><span class="nav-icon">🌺</span><span class="nav-label">More &amp; To-Dos</span></button>
       </nav>
       <div class="sidebar-footer">
         <button class="btn btn-primary btn-sm" onclick="jumpToToday()">📍 Jump to Today</button>
         <button class="btn btn-sunset btn-sm" onclick="openActivityModal()">+ Add Activity / Task</button>
         <div class="save-pill hide-collapsed">● Auto-saved Offline</div>
-        <button class="btn btn-soft btn-sm hide-collapsed" onclick="exportBackup()">Export Backup (.json)</button>
+        <div class="hide-collapsed" style="display:flex;gap:6px;">
+          <button class="btn btn-soft btn-sm" style="flex:1;padding:6px 8px;" onclick="exportBackup()">Export (.json)</button>
+          <button class="btn btn-soft btn-sm" style="flex:1;padding:6px 8px;" onclick="triggerImportBackup()">Import (.json)</button>
+        </div>
+        <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="handleImportBackup(event)" />
       </div>
     </aside>
 
     <header class="mobile-header">
       <div class="title">🌅 2027 Planner</div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <button class="btn btn-primary btn-sm" onclick="jumpToToday()">Today</button>
+        <button class="btn btn-soft btn-sm" onclick="exportBackup()" title="Export backup">Export</button>
+        <button class="btn btn-soft btn-sm" onclick="triggerImportBackup()" title="Import backup">Import</button>
         <button class="btn btn-sunset btn-sm" onclick="openActivityModal()">+ Add</button>
       </div>
     </header>
 
     <main class="main">
+      <!-- 0. HOME DASHBOARD -->
+      <section id="sec-home" class="page-section active">
+        <div class="dash-grid">
+          <div class="card dash-full" style="background:var(--sunset-grad);color:#fff;border:none;box-shadow:0 10px 26px rgba(255,126,95,0.24);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+              <div>
+                <h2 id="dashGreeting" style="margin:0;font-size:24px;">Good morning, Island Planner</h2>
+                <p id="dashDateSub" style="margin:4px 0 0;opacity:0.95;font-size:14px;">Turks &amp; Caicos · 2027 Sunset Island Edition</p>
+                <div id="dashHolidayAlert" class="dash-holiday-alert" style="display:none;"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-soft btn-sm" onclick="openActivityModal({ dueDate: getPlannerTodayISO(), startDate: getPlannerTodayISO(), endDate: getPlannerTodayISO() })">+ Quick Task</button>
+                  <button class="btn btn-primary btn-sm" onclick="jumpToToday()">Open Daily Page →</button>
+                </div>
+                <div class="dash-mood-bar" id="dashMoodBar">
+                  <span style="font-size:12.5px;font-weight:700;">Mood:</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>🎯 Today's Top 3 Priorities</h3>
+              <button class="btn btn-soft btn-sm" onclick="jumpToSection('daily')">Daily →</button>
+            </div>
+            <div class="dash-prio-row"><span class="dash-prio-num">1</span><input type="text" class="dash-prio-input" id="dashPrio1" placeholder="Most important focus today..." /></div>
+            <div class="dash-prio-row"><span class="dash-prio-num">2</span><input type="text" class="dash-prio-input" id="dashPrio2" placeholder="Second priority..." /></div>
+            <div class="dash-prio-row"><span class="dash-prio-num">3</span><input type="text" class="dash-prio-input" id="dashPrio3" placeholder="Third priority..." /></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>⏰ Schedule Snapshot</h3>
+              <button class="btn btn-soft btn-sm" onclick="jumpToSection('weekly')">Week →</button>
+            </div>
+            <div id="dashScheduleList"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>✅ Tasks Due Today</h3>
+              <button class="btn btn-soft btn-sm" onclick="jumpToSection('trackers')">All To-Dos →</button>
+            </div>
+            <div id="dashTasksList"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input type="text" id="dashTaskInput" placeholder="Add a quick task for today..." />
+              <button class="btn btn-sunset btn-sm" onclick="addDashTask()">Add</button>
+            </div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+              <div style="font-size:12.5px;font-weight:700;color:var(--teal);margin-bottom:6px;">💧 Hydration (<span id="dashWaterCount">0</span>/8)</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;" id="dashGlasses"></div>
+            </div>
+          </div>
+
+          <div class="card dash-quote-card" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>🌅 Daily Quote &amp; Word</h3>
+              <button class="btn btn-soft btn-sm" onclick="shuffleDashQuote()">Shuffle</button>
+            </div>
+            <span class="dash-word-pill" id="dashWordBadge">Word of 2027: —</span>
+            <p id="dashQuoteText" style="font-size:16px;font-style:italic;line-height:1.5;margin:0 0 8px;"></p>
+            <div id="dashQuoteAuthor" style="font-size:13px;font-weight:700;color:var(--coral-dark);"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>🔥 Habits &amp; Check-Ins</h3>
+              <button class="btn btn-soft btn-sm" onclick="jumpToSection('budget')">Budget →</button>
+            </div>
+            <div id="dashHabitsList"></div>
+            <div id="dashBudgetAlert" class="dash-info-pill" style="background:var(--emerald-soft);color:#065F46;margin-top:10px;margin-bottom:0;"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>🍽️ Meals &amp; Upcoming Trip</h3>
+              <button class="btn btn-soft btn-sm" onclick="jumpToSection('trackers')">More →</button>
+            </div>
+            <div id="dashMealsBox" class="dash-info-pill"></div>
+            <div id="dashTripBox" class="dash-info-pill" style="background:#FFF3E8;margin-bottom:0;"></div>
+          </div>
+
+          <div class="card dash-full" style="margin-bottom:0;">
+            <div class="dash-tile-head">
+              <h3>🧠 Quick Brain Dump</h3>
+              <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Synced offline</span>
+            </div>
+            <textarea id="dashBrainDump" placeholder="Jot down island ideas, errands, reminders, or late-night thoughts..."></textarea>
+          </div>
+        </div>
+      </section>
+
       <!-- 1. OVERVIEW -->
-      <section id="sec-overview" class="page-section active">
+      <section id="sec-overview" class="page-section">
         <div class="hero-banner">
           <div>
             <h2>2027 Year at a Glance</h2>
@@ -428,7 +585,7 @@
 
         <div class="grid-2">
           <div class="card">
-            <h3>✨ Word of the Year & Vision</h3>
+            <h3>✨ Word of the Year &amp; Vision</h3>
             <input type="text" id="wordOfYear" placeholder="e.g., Balance, Bloom, Bold..." style="font-size:18px;font-weight:700;color:var(--coral-dark);margin-bottom:10px;" />
             <textarea id="visionNotes" placeholder="Write your 2027 vision, feelings you want to cultivate, and dream milestones..."></textarea>
           </div>
@@ -459,7 +616,7 @@
         <div class="hero-banner">
           <div>
             <h2 id="monthlyTitle">January 2027</h2>
-            <p>Synced with tasks, multi-hour events, multi-day trips, TCI holidays & 28th Budget Day.</p>
+            <p>Synced with tasks, multi-hour events, multi-day trips, TCI holidays &amp; 28th Budget Day.</p>
           </div>
           <div class="hero-actions">
             <button class="btn btn-soft" onclick="jumpToToday()">📍 Today</button>
@@ -500,7 +657,7 @@
 
         <div class="card" style="padding:14px;">
           <div class="week-scroll">
-            <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px;">General Tasks & Multi-Day Events (Timed tasks appear in their hour slot below)</div>
+            <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px;">General Tasks &amp; Multi-Day Events (Timed tasks appear in their hour slot below)</div>
             <div class="week-tasks-row" id="weeklyTasksRow"></div>
             <div class="week-grid" id="weeklyGrid"></div>
           </div>
@@ -546,7 +703,7 @@
         </div>
 
         <div class="card" id="dailyEventsCard" style="display:none;">
-          <h3>📌 Scheduled Events & Multi-Day Plans</h3>
+          <h3>📌 Scheduled Events &amp; Multi-Day Plans</h3>
           <div id="dailyEventsList"></div>
         </div>
 
@@ -563,7 +720,7 @@
               <input type="text" id="prio3" placeholder="3. Third priority..." />
             </div>
             <div class="card">
-              <h3>✅ Tasks Due Today & Quick To-Dos</h3>
+              <h3>✅ Tasks Due Today &amp; Quick To-Dos</h3>
               <div id="dailyCarryoverBanner"></div>
               <div style="display:flex;gap:8px;margin-bottom:10px;">
                 <input type="text" id="dailyTodoInput" placeholder="Add a general task due today..." />
@@ -586,7 +743,7 @@
       <section id="sec-budget" class="page-section">
         <div class="hero-banner">
           <div>
-            <h2>💚 Monthly Budget & Savings (Budget Day: 28th)</h2>
+            <h2>💚 Monthly Budget &amp; Savings (Budget Day: 28th)</h2>
             <p>Living at home with parents · Track expenses and savings for Car, Living (incl. Power), and Personal.</p>
           </div>
           <div class="hero-actions">
@@ -630,7 +787,7 @@
       <section id="sec-trackers" class="page-section">
         <div class="hero-banner">
           <div>
-            <h2>More · 2027 To-Do Hub & Trackers</h2>
+            <h2>More · 2027 To-Do Hub &amp; Trackers</h2>
             <p>Every task across 2027, completed history, meals, habits, travel log, and sketch pad.</p>
           </div>
           <button class="btn btn-emerald" onclick="openActivityModal({ kind: 'task' })">+ New Task</button>
@@ -639,12 +796,24 @@
         <div class="subtabs">
           <button class="subtab-btn active" data-subtab="todos">✅ 2027 To-Do List</button>
           <button class="subtab-btn" data-subtab="meals">🍽️ Meal Planner</button>
-          <button class="subtab-btn" data-subtab="habits">🔥 Habits & Workouts</button>
+          <button class="subtab-btn" data-subtab="habits">🔥 Habits &amp; Workouts</button>
           <button class="subtab-btn" data-subtab="travel">✈️ Travel Log</button>
-          <button class="subtab-btn" data-subtab="canvas">✏️ Paper & Sketch Pad</button>
+          <button class="subtab-btn" data-subtab="canvas">✏️ Paper &amp; Sketch Pad</button>
         </div>
 
-        <!-- Attractive 2027 To-Do Hub -->
+        <div class="card" style="padding:14px 18px;margin-bottom:18px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:700;color:var(--teal);font-size:15px;">💾 Backup &amp; Restore</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">Download a JSON snapshot or safely restore from an earlier backup.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" onclick="exportBackup()">Export Backup (.json)</button>
+              <button class="btn btn-primary btn-sm" onclick="triggerImportBackup()">Import Backup (.json)</button>
+            </div>
+          </div>
+        </div>
+
         <div id="sub-todos" class="tracker-panel active">
           <div class="grid-3" style="margin-bottom:16px;">
             <div class="stat-box"><div class="label">Total 2027 To-Dos</div><div class="val" id="todoStatTotal">0</div></div>
@@ -671,7 +840,7 @@
 
         <div id="sub-habits" class="tracker-panel">
           <div class="card">
-            <h3>🔥 Weekly Habit & Workout Tracker</h3>
+            <h3>🔥 Weekly Habit &amp; Workout Tracker</h3>
             <div style="display:flex;gap:8px;margin-bottom:14px;">
               <input type="text" id="habitInput" placeholder="New habit (e.g., 30m Walk, Read 20 pages)..." />
               <button class="btn btn-sunset" onclick="addHabit()">Add Habit</button>
@@ -682,7 +851,7 @@
 
         <div id="sub-travel" class="tracker-panel">
           <div class="card">
-            <h3>✈️ Travel Log & Packing Checklist</h3>
+            <h3>✈️ Travel Log &amp; Packing Checklist</h3>
             <div class="grid-2" style="margin-bottom:12px;">
               <input type="text" id="travelDest" placeholder="Destination" />
               <input type="text" id="travelDates" placeholder="Dates (e.g., Jul 12 – Jul 19, 2027)" />
@@ -695,7 +864,7 @@
 
         <div id="sub-canvas" class="tracker-panel">
           <div class="card">
-            <h3>✏️ Apple Pencil & Touch Sketch Pad</h3>
+            <h3>✏️ Apple Pencil &amp; Touch Sketch Pad</h3>
             <div class="canvas-toolbar">
               <select id="paperType" style="width:auto;">
                 <option value="dots">Dot Grid</option>
@@ -719,7 +888,8 @@
     </main>
 
     <nav class="bottom-nav">
-      <button class="bnav-btn active" data-section="overview"><span class="ico">🏝️</span>2027</button>
+      <button class="bnav-btn active" data-section="home"><span class="ico">🏠</span>Home</button>
+      <button class="bnav-btn" data-section="overview"><span class="ico">🏝️</span>2027</button>
       <button class="bnav-btn" data-section="monthly"><span class="ico">📅</span>Month</button>
       <button class="bnav-btn" data-section="weekly"><span class="ico">⏱️</span>Week</button>
       <button class="bnav-btn" data-section="daily"><span class="ico">☀️</span>Daily</button>
@@ -735,7 +905,7 @@
       <div class="field-row">
         <label>Type</label>
         <select id="actKind" onchange="toggleActivityFields()">
-          <option value="task">Task (with Due Date & optional Time)</option>
+          <option value="task">Task (with Due Date &amp; optional Time)</option>
           <option value="event">Event (Multi-Hour or Multi-Day)</option>
         </select>
       </div>
@@ -805,9 +975,17 @@
   <script>
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     const DOW = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-    const HOURS = Array.from({length: 17}, (_, i) => i + 6); // 6 AM to 10 PM
+    const HOURS = Array.from({length: 17}, (_, i) => i + 6);
     const MOODS = ["🌅","☀️","🌺","🌊","😌","✨"];
     const STORE_KEY = "sunset_island_planner_2027_v2";
+
+    const QUOTES = [
+      { text: "Small consistent steps on ordinary days build the life you’re praying for.", author: "2027 Intentions" },
+      { text: "Peace is a discipline—protect your mornings, your energy, and your boundaries.", author: "Island Wisdom" },
+      { text: "You don’t need a whole new life; just a clearer next hour.", author: "Daily Reset" },
+      { text: "Rest is part of the plan, not a reward for burning out.", author: "Sunset Edition" }
+    ];
+    let dashQuoteIdx = 0;
 
     const TCI_HOLIDAYS_2027 = {
       "2027-01-01": "New Year's Day",
@@ -824,15 +1002,16 @@
       "2027-12-28": "Boxing Day (Observed)"
     };
 
-    let state = {
+    const DEFAULT_STATE = {
       sidebarCollapsed: false,
       wordOfYear: "",
       visionNotes: "",
       annualGoals: [],
+      homeBrainDump: "",
       monthly: {},
       weeklyBlocks: {},
       daily: {},
-      activities: [], // { id, kind: 'task'|'event', title, dueDate, taskHour, startDate, endDate, startHour, endHour, cls, done }
+      activities: [],
       budgetMonths: {},
       meals: {},
       habits: [
@@ -843,10 +1022,12 @@
       sketchData: ""
     };
 
+    let state = Object.assign({}, DEFAULT_STATE);
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) state = Object.assign(state, JSON.parse(raw));
+        if (raw) state = Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
       } catch (e) {}
     }
     function saveState() {
@@ -887,7 +1068,6 @@
     let activeSlotKey = null, activeColorCls = "c-coral", actColorCls = "c-coral", todoFilter = "all";
     let pendingScheduleTask = null;
 
-    /* --- JUMP TO TODAY + CARRYOVER --- */
     function getPlannerTodayISO() {
       const now = new Date();
       const k = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -912,7 +1092,6 @@
       renderDaily();
     }
 
-    /* --- TAP-TO-SCHEDULE --- */
     function armTaskForScheduling(taskId) {
       const task = state.activities.find(a => a.id === taskId);
       if (!task) return;
@@ -934,6 +1113,7 @@
       document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
       document.getElementById("sec-" + id).classList.add("active");
       document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.section === id));
+      if (id === "home") renderHomeDashboard();
       if (id === "overview") renderOverview();
       if (id === "monthly") renderMonthly();
       if (id === "weekly") renderWeekly();
@@ -955,7 +1135,157 @@
       });
     });
 
-    /* --- UNIFIED ACTIVITIES (TASKS + OPTIONAL TIME + MULTI-HOUR & MULTI-DAY EVENTS) --- */
+    /* --- 0. HOME DASHBOARD --- */
+    function shuffleDashQuote() {
+      dashQuoteIdx = (dashQuoteIdx + 1) % QUOTES.length;
+      renderDashQuote();
+    }
+    function renderDashQuote() {
+      const q = QUOTES[dashQuoteIdx];
+      document.getElementById("dashQuoteText").textContent = `“${q.text}”`;
+      document.getElementById("dashQuoteAuthor").textContent = `— ${q.author}`;
+      document.getElementById("dashWordBadge").textContent = `Word of 2027: ${state.wordOfYear || "Not set yet"}`;
+    }
+    function addDashTask() {
+      const inp = document.getElementById("dashTaskInput");
+      if (!inp.value.trim()) return;
+      state.activities.push({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        kind: "task", title: inp.value.trim(), dueDate: getPlannerTodayISO(), taskHour: null, cls: "c-teal", done: false
+      });
+      inp.value = "";
+      saveState();
+      renderHomeDashboard();
+    }
+    function renderHomeDashboard() {
+      const todayISO = getPlannerTodayISO();
+      const [y, m, d] = todayISO.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dowIdx = monIndex(dt.getDay());
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? "Good morning" : (hr < 18 ? "Good afternoon" : "Good evening");
+      document.getElementById("dashGreeting").textContent = `${greet}, Island Planner`;
+      document.getElementById("dashDateSub").textContent = `${dt.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric", year:"numeric" })} · Turks & Caicos`;
+
+      const hAlert = document.getElementById("dashHolidayAlert");
+      const hName = TCI_HOLIDAYS_2027[todayISO];
+      if (hName) {
+        hAlert.textContent = `🌺 Today is a TCI Public Holiday: ${hName}`;
+        hAlert.style.display = "inline-block";
+      } else if (d === 28) {
+        hAlert.textContent = "💚 Budget Day (28th) — Review your savings buckets!";
+        hAlert.style.display = "inline-block";
+      } else {
+        hAlert.style.display = "none";
+      }
+
+      if (!state.daily[todayISO]) state.daily[todayISO] = { prio1:"", prio2:"", prio3:"", water:0, mood:"", notes:"", hours:{} };
+      const dObj = state.daily[todayISO];
+
+      const moodBar = document.getElementById("dashMoodBar");
+      moodBar.innerHTML = `<span style="font-size:12.5px;font-weight:700;">Mood:</span>`;
+      MOODS.forEach(mo => {
+        const b = document.createElement("button");
+        b.className = "dash-mood-btn" + (dObj.mood === mo ? " selected" : "");
+        b.textContent = mo;
+        b.onclick = () => { dObj.mood = mo; saveState(); renderHomeDashboard(); };
+        moodBar.appendChild(b);
+      });
+
+      ["1","2","3"].forEach(n => {
+        const inp = document.getElementById("dashPrio" + n);
+        inp.value = dObj["prio" + n] || "";
+        inp.oninput = () => { dObj["prio" + n] = inp.value; saveState(); };
+      });
+
+      const schedEl = document.getElementById("dashScheduleList");
+      const blocks = [];
+      const dayActs = activitiesOnDate(todayISO);
+      dayActs.filter(a => a.kind === "event").forEach(ev => {
+        blocks.push({ time: fmtHour(ev.startHour), title: `📌 ${ev.title}` });
+      });
+      dayActs.filter(a => a.kind === "task" && a.taskHour != null).forEach(t => {
+        blocks.push({ time: fmtHour(t.taskHour), title: `${t.done ? "✓" : "☐"} ${t.title}` });
+      });
+      HOURS.forEach(h => {
+        const txt = dObj.hours?.[h] || state.weeklyBlocks[`${todayISO}_${h}`]?.text;
+        if (txt && !blocks.some(b => b.time === fmtHour(h))) blocks.push({ time: fmtHour(h), title: txt });
+      });
+      schedEl.innerHTML = blocks.length
+        ? blocks.slice(0, 5).map(b => `<div class="dash-sched-block"><span class="dash-sched-time">${b.time}</span><span>${b.title}</span></div>`).join("")
+        : `<div style="color:var(--text-muted);font-size:13.5px;">No timed blocks yet today. Tap <strong>Week →</strong> to block hours.</div>`;
+
+      const tasks = dayActs.filter(a => a.kind === "task" && a.taskHour == null);
+      const tasksEl = document.getElementById("dashTasksList");
+      tasksEl.innerHTML = "";
+      if (!tasks.length) {
+        tasksEl.innerHTML = `<div style="color:var(--text-muted);font-size:13px;margin-bottom:6px;">No general tasks due today.</div>`;
+      } else {
+        tasks.forEach(t => {
+          const row = document.createElement("div");
+          row.className = "todo-item" + (t.done ? " done" : "");
+          row.style.padding = "7px 10px";
+          row.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} /><span class="todo-title" style="flex:1;font-size:13.5px;"></span>`;
+          row.querySelector(".todo-title").textContent = t.title;
+          row.querySelector("input").onchange = () => { toggleActivityDone(t.id); renderHomeDashboard(); };
+          tasksEl.appendChild(row);
+        });
+      }
+
+      const water = dObj.water || 0;
+      document.getElementById("dashWaterCount").textContent = water;
+      const glassesEl = document.getElementById("dashGlasses");
+      glassesEl.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        const g = document.createElement("span");
+        g.className = "dash-glass" + (i <= water ? " filled" : "");
+        g.textContent = "💧";
+        g.onclick = () => { dObj.water = (dObj.water === i ? i - 1 : i); saveState(); renderHomeDashboard(); };
+        glassesEl.appendChild(g);
+      }
+
+      renderDashQuote();
+
+      const habEl = document.getElementById("dashHabitsList");
+      habEl.innerHTML = "";
+      state.habits.slice(0, 4).forEach(h => {
+        const on = Boolean(h.days?.[dowIdx]);
+        const lbl = document.createElement("label");
+        lbl.className = "daily-habit-row";
+        lbl.style.padding = "7px 10px";
+        lbl.innerHTML = `<input type="checkbox" ${on ? "checked" : ""} /><span>${h.name}</span>`;
+        lbl.querySelector("input").onchange = e => {
+          h.days = h.days || [false,false,false,false,false,false,false];
+          h.days[dowIdx] = e.target.checked;
+          saveState();
+          renderHabits();
+        };
+        habEl.appendChild(lbl);
+      });
+
+      const budKey = `2027-${pad(m)}`;
+      const budObj = state.budgetMonths[budKey];
+      const budAlert = document.getElementById("dashBudgetAlert");
+      if (budObj) {
+        const saved = (budObj.saved?.car || 0) + (budObj.saved?.living || 0) + (budObj.saved?.personal || 0);
+        budAlert.textContent = `${MONTHS[m - 1]} Budget Day (28th): ${budObj.done28 ? "✓ Completed" : "Pending"} · $${saved.toFixed(2)} saved`;
+      } else {
+        budAlert.textContent = `${MONTHS[m - 1]} Budget Day (28th): Ready to track Car, Living & Personal.`;
+      }
+
+      const mealDay = state.meals[DOW[dowIdx]] || {};
+      document.getElementById("dashMealsBox").innerHTML = `<strong>🍽️ ${DOW[dowIdx]} Meals</strong>Breakfast: ${mealDay.b || "—"} · Lunch: ${mealDay.l || "—"} · Dinner: ${mealDay.d || "—"}`;
+      const trip = state.trips[0];
+      document.getElementById("dashTripBox").innerHTML = trip
+        ? `<strong>✈️ Next Trip: ${trip.dest}</strong>${trip.dates || ""}`
+        : `<strong>✈️ Travel Log</strong>No trips logged yet.`;
+
+      const bd = document.getElementById("dashBrainDump");
+      bd.value = state.homeBrainDump || "";
+      bd.oninput = () => { state.homeBrainDump = bd.value; saveState(); };
+    }
+
+    /* --- UNIFIED ACTIVITIES --- */
     function initActivityHours() {
       const sSel = document.getElementById("actStartHour");
       const eSel = document.getElementById("actEndHour");
@@ -1027,6 +1357,7 @@
     }
     function refreshActiveView() {
       const activeSec = document.querySelector(".page-section.active")?.id;
+      if (activeSec === "sec-home") renderHomeDashboard();
       if (activeSec === "sec-overview") renderOverview();
       if (activeSec === "sec-monthly") renderMonthly();
       if (activeSec === "sec-weekly") renderWeekly();
@@ -1320,7 +1651,6 @@
         sch.appendChild(row);
       });
 
-      // Carryover banner
       const coTasks = getCarryoverTasks(curDateStr);
       const coEl = document.getElementById("dailyCarryoverBanner");
       if (coTasks.length) {
@@ -1329,7 +1659,6 @@
         coEl.innerHTML = "";
       }
 
-      // General Tasks Due Today (untimed only) + Tap-to-Schedule button
       const tasks = dayActivities.filter(a => a.kind === "task" && a.taskHour == null);
       const tl = document.getElementById("dailyTodoList");
       tl.innerHTML = "";
@@ -1344,7 +1673,6 @@
         tl.appendChild(row);
       });
 
-      // Mirror Today's Habits onto Daily Page
       const habEl = document.getElementById("dailyHabitsList");
       habEl.innerHTML = "";
       if (!state.habits.length) {
@@ -1681,6 +2009,55 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function triggerImportBackup() {
+      const inp = document.getElementById("importBackupInput");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            alert("That file doesn't look like a valid 2027 Planner backup.");
+            return;
+          }
+          const ok = confirm(
+            "Restore this backup? This will replace your current planner data on this device with the contents of " +
+            file.name + "."
+          );
+          if (!ok) return;
+
+          state = Object.assign({}, DEFAULT_STATE, parsed);
+          saveState();
+          applySidebarState();
+          renderHomeDashboard();
+          renderOverview();
+          renderMonthly();
+          renderWeekly();
+          renderDaily();
+          renderBudget();
+          renderTodoHub();
+          renderMeals();
+          renderHabits();
+          renderTrips();
+          if (document.getElementById("sub-canvas")?.classList.contains("active")) {
+            resizeCanvasIfNeeded();
+          }
+          alert("Backup restored successfully!");
+        } catch (err) {
+          alert("Could not read that JSON file. Make sure it's an unmodified backup from this planner.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("/2027MasterPlan/sw.js").catch(() => {});
@@ -1693,6 +2070,7 @@
     initMonthSelect();
     initWeekSelect();
     initBudgetMonthSelect();
+    renderHomeDashboard();
     renderOverview();
     renderBudget();
     renderTodoHub();
